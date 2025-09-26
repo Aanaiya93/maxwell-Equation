@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Maxwell's Equations</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" integrity="sha384-sCutvgpopvms1UT2EV30mC2bCoHr50PSV2V2+fGgmIOI9g7P2+FIdQXCf1cO24KH" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" integrity="sha384-hIoBPJpTadx52GII+pzFyhrwBgYjaN0i0agU3/nLsYg+IQAAnk2M29/yI9gaV7T6" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/Gf1ES3agCWEf/3UgmIAdjtFvjdAQLWQuh+DRyEYKRzC9GqTV" crossorigin="anonymous"
+        onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --primary-color: #16213e;
+            --secondary-color: #0f3460;
+            --accent-color: #e94560;
+            --text-color: #e0e0e0;
+        }
+
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(-45deg, #1a1a2e, #16213e, #0f3460, #1a1a2e);
+            background-size: 400% 400%;
+            animation: gradient-animation 15s ease infinite;
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--secondary-color);
+        }
+
+        h1, h2 {
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--accent-color);
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            color: #fff;
+        }
+
+        h2 {
+            color: var(--accent-color);
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+            margin-top: 40px;
+        }
+        
+        .equation-block {
+            background-color: var(--primary-color);
+            margin: 30px 0;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .katex-display {
+            font-size: 1.3em;
+            text-align: center;
+            padding: 15px;
+            background-color: rgba(0,0,0,0.3);
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        
+        .interactive-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+            background: rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        canvas {
+            background-color: #000;
+            border-radius: 8px;
+            border: 1px solid var(--secondary-color);
+        }
+
+        .controls {
+            flex: 1;
+            min-width: 250px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .controls label {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 10px;
+            background: var(--secondary-color);
+            border-radius: 5px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-color);
+            cursor: pointer;
+            border-radius: 50%;
+        }
+
+        button {
+            font-family: 'Orbitron', sans-serif;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background-color: #fff;
+            color: var(--accent-color);
+            box-shadow: 0 0 15px var(--accent-color);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🌌 An Interactive Journey Through Maxwell's Equations</h1>
+        <p style="text-align: center;">Maxwell's equations are the four pillars of classical electromagnetism. They beautifully describe how electric and magnetic fields are created and interact. [cite_start]This page explores their **integral forms**, which relate fields over surfaces and loops to their sources, like charges and currents. [cite: 4]</p>
+
+        <div class="equation-block">
+            <h2>⚡ 1. Gauss's Law for Electricity</h2>
+            <p>This law reveals the relationship between an electric field and the electric charges that create it. [cite_start]It states that the total **electric flux** (the "flow" of the electric field) coming out of any imaginary closed surface is directly proportional to the total electric charge enclosed within that surface. [cite: 10]</p>
+            $$ \underbrace{\oint_S \vec{D} \cdot d\vec{s}}_{\substack{\text{Total Electric Flux} \\ \text{through closed surface S}}} = \underbrace{\iiint_V \rho \, dV}_{\substack{\text{Total Charge Enclosed} \\ \text{within volume V}}} $$
+            <div class="interactive-area">
+                <canvas id="gauss-electric-canvas" width="300" height="300"></canvas>
+                <div class="controls">
+                    <label for="charge-slider">Charge (Q)</label>
+                    <input type="range" id="charge-slider" min="-10" max="10" value="5" step="1">
+                    <p><strong>Try This:</strong> Move the slider to change the amount of charge at the center. A positive charge (blue) is a source of electric field lines, while a negative charge (red) is a sink. Notice how the number of field lines (representing flux) changes with the charge amount.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="equation-block">
+            <h2>🧲 2. Gauss's Law for Magnetism</h2>
+            <p>This law makes a profound statement: there are no **magnetic monopoles**. [cite_start]It says that the total magnetic flux coming out of any closed surface is always zero. [cite: 19] Unlike electric charges, magnetic poles always come in north-south pairs. Every field line that goes out must also come back in, resulting in a net flux of zero.</p>
+            $$ \oint_S \vec{B} \cdot d\vec{s} = 0 $$
+            <div class="interactive-area">
+                <canvas id="gauss-magnetic-canvas" width="300" height="300"></canvas>
+                <div class="controls">
+                    <button id="flip-magnet-btn">Flip Poles</button>
+                    <p><strong>See This:</strong> The animation shows magnetic field lines looping from the north pole (N) to the south pole (S). No matter the orientation, the field lines always form closed loops, demonstrating why the net flux through any surrounding closed surface is zero.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="equation-block">
+            <h2>🔌 3. Faraday's Law of Induction</h2>
+            <p>This is the principle behind electric generators! Faraday's Law describes how a **changing magnetic field creates an electric field**. [cite_start]The voltage induced in a closed loop is equal to the rate of change of the magnetic flux passing through that loop. [cite: 32] This is the magic that converts motion into electricity.</p>
+            $$ \oint_C \vec{E} \cdot d\vec{l} = - \iint_S \frac{\partial \vec{B}}{\partial t} \cdot d\vec{s} $$
+            <div class="interactive-area">
+                <canvas id="faraday-canvas" width="300" height="300"></canvas>
+                <div class="controls">
+                     <button id="move-magnet-btn">Move Magnet</button>
+                    <p><strong>Try This:</strong> Click the "Move Magnet" button to push the bar magnet through the wire coil. As the magnetic flux through the coil changes, a current is induced, which lights up the LED. The faster the change, the greater the current!</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="equation-block">
+            <h2>💡 4. Ampère-Maxwell Law</h2>
+            <p>This law shows how magnetic fields are created. [cite_start]A magnetic field can be generated by an **electric current** [cite: 52] [cite_start]or by a **changing electric field** (the "displacement current"). [cite: 60] This second part was Maxwell's key insight, predicting that light itself is a self-propagating electromagnetic wave.</p>
+            $$ \oint_C \vec{H} \cdot d\vec{l} = \iint_S \left( \vec{J} + \frac{\partial \vec{D}}{\partial t} \right) \cdot d\vec{s} $$
+            <div class="interactive-area">
+                <canvas id="ampere-canvas" width="300" height="300"></canvas>
+                <div class="controls">
+                    <label for="current-slider">Current (J)</label>
+                    <input type="range" id="current-slider" min="0" max="10" value="5" step="1">
+                    <p><strong>Try This:</strong> The animation shows a wire (center) carrying a current. This current creates a circular magnetic field around it. Use the slider to increase the current and watch the magnetic field (pink circles) get stronger.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 1. Gauss's Law for Electricity ---
+            const canvas1 = document.getElementById('gauss-electric-canvas');
+            const ctx1 = canvas1.getContext('2d');
+            const chargeSlider = document.getElementById('charge-slider');
+
+            function drawElectricField() {
+                const charge = parseInt(chargeSlider.value);
+                const centerX = canvas1.width / 2;
+                const centerY = canvas1.height / 2;
+
+                ctx1.clearRect(0, 0, canvas1.width, canvas1.height);
+                
+                ctx1.beginPath();
+                ctx1.arc(centerX, centerY, 10, 0, 2 * Math.PI);
+                ctx1.fillStyle = charge > 0 ? 'rgba(0, 255, 255, 0.8)' : 'rgba(255, 0, 0, 0.8)';
+                ctx1.fill();
+
+                if (charge !== 0) {
+                    const numLines = Math.abs(charge) * 4;
+                    for (let i = 0; i < numLines; i++) {
+                        const angle = (i / numLines) * 2 * Math.PI;
+                        const endX = centerX + 150 * Math.cos(angle);
+                        const endY = centerY + 150 * Math.sin(angle);
+                        
+                        ctx1.beginPath();
+                        ctx1.moveTo(centerX, centerY);
+                        ctx1.lineTo(endX, endY);
+                        ctx1.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+                        ctx1.stroke();
+
+                        const arrowSize = 8;
+                        ctx1.save();
+                        ctx1.translate(endX, endY);
+                        ctx1.rotate(angle + (charge > 0 ? 0 : Math.PI));
+                        ctx1.beginPath();
+                        ctx1.moveTo(0, 0);
+                        ctx1.lineTo(-arrowSize, -arrowSize/2);
+                        ctx1.lineTo(-arrowSize, arrowSize/2);
+                        ctx1.closePath();
+                        ctx1.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                        ctx1.fill();
+                        ctx1.restore();
+                    }
+                }
+            }
+            chargeSlider.addEventListener('input', drawElectricField);
+            drawElectricField();
+
+            // --- 2. Gauss's Law for Magnetism ---
+            const canvas2 = document.getElementById('gauss-magnetic-canvas');
+            const ctx2 = canvas2.getContext('2d');
+            const flipBtn = document.getElementById('flip-magnet-btn');
+            let northAtTop = true;
+
+            function drawMagneticField() {
+                const w = canvas2.width;
+                const h = canvas2.height;
+                const magnetWidth = 30;
+                const magnetHeight = 100;
+                const magnetX = (w - magnetWidth) / 2;
+                const magnetY = (h - magnetHeight) / 2;
+
+                ctx2.fillStyle = 'black';
+                ctx2.fillRect(0, 0, w, h);
+                
+                ctx2.fillStyle = northAtTop ? 'red' : 'blue';
+                ctx2.fillRect(magnetX, magnetY, magnetWidth, magnetHeight / 2);
+                ctx2.fillStyle = northAtTop ? 'blue' : 'red';
+                ctx2.fillRect(magnetX, magnetY + magnetHeight / 2, magnetWidth, magnetHeight / 2);
+
+                ctx2.fillStyle = 'white';
+                ctx2.font = '20px Orbitron';
+                ctx2.textAlign = 'center';
+                ctx2.fillText(northAtTop ? 'N' : 'S', w/2, magnetY + 25);
+                ctx2.fillText(northAtTop ? 'S' : 'N', w/2, magnetY + magnetHeight - 5);
+
+                ctx2.strokeStyle = 'rgba(255, 0, 255, 0.6)';
+                ctx2.lineWidth = 2;
+                for (let i = 0; i < 6; i++) {
+                    const startY = magnetY + 10 + i * 15;
+                    ctx2.beginPath();
+                    ctx2.moveTo(magnetX + magnetWidth/2, startY);
+                    ctx2.bezierCurveTo(magnetX + 100, startY, magnetX + 100, h - startY, magnetX + magnetWidth/2, h-startY);
+                    ctx2.stroke();
+                     ctx2.beginPath();
+                    ctx2.moveTo(magnetX + magnetWidth/2, startY);
+                    ctx2.bezierCurveTo(magnetX - 70, startY, magnetX - 70, h - startY, magnetX + magnetWidth/2, h-startY);
+                    ctx2.stroke();
+                }
+            }
+            flipBtn.addEventListener('click', () => { northAtTop = !northAtTop; drawMagneticField(); });
+            drawMagneticField();
+
+            // --- 3. Faraday's Law of Induction ---
+            const canvas3 = document.getElementById('faraday-canvas');
+            const ctx3 = canvas3.getContext('2d');
+            const moveMagnetBtn = document.getElementById('move-magnet-btn');
+            let magnetPos = { x: 40, y: canvas3.height / 2 };
+            let animationFrame;
+
+            function drawFaradaySetup(ledOn = false) {
+                const w = canvas3.width;
+                const h = canvas3.height;
+                const coilX = 200;
+                const coilRadius = 60;
+                
+                ctx3.clearRect(0, 0, w, h);
+
+                ctx3.strokeStyle = '#aaa';
+                ctx3.lineWidth = 5;
+                for (let i = -coilRadius; i <= coilRadius; i += 10) {
+                    const x_rad = Math.sqrt(coilRadius*coilRadius - i*i);
+                    ctx3.beginPath();
+                    ctx3.arc(coilX, h/2 + i, x_rad, Math.PI * 0.5, Math.PI * 1.5, true);
+                    ctx3.stroke();
+                }
+
+                ctx3.beginPath();
+                ctx3.moveTo(coilX, h/2 - coilRadius);
+                ctx3.lineTo(coilX, 40);
+                ctx3.lineTo(w - 40, 40);
+                ctx3.lineTo(w - 40, h - 40);
+                ctx3.lineTo(coilX, h - 40);
+                ctx3.lineTo(coilX, h/2 + coilRadius);
+                ctx3.stroke();
+
+                ctx3.beginPath();
+                ctx3.arc(w - 40, 60, 10, 0, Math.PI*2);
+                ctx3.fillStyle = ledOn ? '#00ff00' : '#555';
+                ctx3.fill();
+                if(ledOn) {
+                    ctx3.fillStyle = 'rgba(0, 255, 0, 0.3)';
+                    ctx3.beginPath();
+                    ctx3.arc(w - 40, 60, 20, 0, Math.PI*2);
+                    ctx3.fill();
+                }
+
+                const magnetWidth = 60;
+                const magnetHeight = 30;
+                ctx3.fillStyle = 'red';
+                ctx3.fillRect(magnetPos.x - magnetWidth, magnetPos.y - magnetHeight/2, magnetWidth/2, magnetHeight);
+                ctx3.fillStyle = 'blue';
+                ctx3.fillRect(magnetPos.x - magnetWidth/2, magnetPos.y - magnetHeight/2, magnetWidth/2, magnetHeight);
+            }
+            
+            moveMagnetBtn.addEventListener('click', () => {
+                cancelAnimationFrame(animationFrame);
+                let startTime = null;
+                const duration = 2000;
+                const startPos = 40;
+                const endPos = 250;
+
+                function animate(timestamp) {
+                    if (!startTime) startTime = timestamp;
+                    const progress = (timestamp - startTime) / duration;
+
+                    if (progress < 1) {
+                        const currentPos = startPos + (endPos - startPos) * (0.5 - 0.5 * Math.cos(progress * Math.PI));
+                        magnetPos.x = currentPos;
+                        
+                        let ledOn = progress > 0.1 && progress < 0.9;
+                        drawFaradaySetup(ledOn);
+                        animationFrame = requestAnimationFrame(animate);
+                    } else {
+                        magnetPos.x = startPos;
+                        drawFaradaySetup(false);
+                    }
+                }
+                animationFrame = requestAnimationFrame(animate);
+            });
+            drawFaradaySetup();
+            
+            // --- 4. Ampère-Maxwell Law ---
+            const canvas4 = document.getElementById('ampere-canvas');
+            const ctx4 = canvas4.getContext('2d');
+            const currentSlider = document.getElementById('current-slider');
+            let angleOffset = 0;
+            
+            function drawAmpereField() {
+                const w = canvas4.width;
+                const h = canvas4.height;
+                const centerX = w/2;
+                const centerY = h/2;
+                const current = parseInt(currentSlider.value);
+
+                ctx4.clearRect(0,0,w,h);
+                
+                ctx4.beginPath();
+                ctx4.arc(centerX, centerY, 8, 0, Math.PI*2);
+                ctx4.fillStyle = '#f0a500';
+                ctx4.fill();
+                ctx4.font = '12px Orbitron';
+                ctx4.fillStyle='black';
+                ctx4.textAlign = 'center';
+                ctx4.fillText("J", centerX, centerY+4);
+
+                if (current > 0) {
+                    const numRings = 4;
+                    const strength = current / 10;
+                    for(let i=1; i<=numRings; i++) {
+                        const radius = 25 * i;
+                        const alpha = 0.8 - (i/numRings) * 0.6;
+                        ctx4.beginPath();
+                        ctx4.arc(centerX, centerY, radius, 0, Math.PI*2);
+                        ctx4.strokeStyle = `rgba(255, 0, 255, ${alpha * strength})`;
+                        ctx4.lineWidth = 1 + 2 * strength;
+                        ctx4.stroke();
+                        
+                        const angle = angleOffset / radius;
+                        const dotX = centerX + radius * Math.cos(angle);
+                        const dotY = centerY + radius * Math.sin(angle);
+                        ctx4.beginPath();
+                        ctx4.arc(dotX, dotY, 3, 0, Math.PI*2);
+                        ctx4.fillStyle = 'white';
+                        ctx4.fill();
+                    }
+                }
+                
+                angleOffset += 0.5;
+                requestAnimationFrame(drawAmpereField);
+            }
+            
+            drawAmpereField();
+
+        });
+    </script>
+</body>
+</html>
